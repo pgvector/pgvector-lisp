@@ -7,12 +7,12 @@
 
 (load-extension "vector")
 (query (:drop-table :if-exists 'documents))
-(query (:create-table 'documents ((id :type bigserial :primary-key t) (content :type text) (embedding :type (bit 1536)))))
+(query (:create-table 'documents ((id :type bigserial :primary-key t) (content :type text) (embedding :type (bit 2048)))))
 
 (defun embed (texts input-type)
     (let* ((api-key (uiop:getenv "CO_API_KEY"))
            (url "https://api.cohere.com/v2/embed")
-           (data `((texts . ,texts) (model . "embed-v4.0") (input_type . ,input-type) (embedding_types . (ubinary))))
+           (data `((texts . ,texts) (model . "embed-v5.0-pro") (input_type . ,input-type) (embedding_types . (ubinary))))
            (headers `(("Authorization" . ,(format nil "Bearer ~A" api-key)) ("Content-Type" . "application/json")))
            (response (dex:post url :headers headers :content (json:encode-json-to-string data)))
            (embeddings (cdr (assoc :ubinary (cdr (assoc :embeddings (json:decode-json-from-string response)))))))
